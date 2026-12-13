@@ -1,7 +1,8 @@
-import { SHOW_TESTIMONIALS, demoTestimonials } from '../data/services'
+import { useSiteData } from '../context/SiteDataContext'
 
 export default function Testimonials() {
-  if (!SHOW_TESTIMONIALS) return null
+  const { data } = useSiteData()
+  if (!data.showTestimonials || !data.testimonials.length) return null
 
   return (
     <section className="border-t border-[var(--border)] bg-[var(--bg)] py-16 sm:py-24 lg:py-32">
@@ -9,7 +10,7 @@ export default function Testimonials() {
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4 sm:mb-12">
           <div>
             <p className="mb-2 text-xs font-medium tracking-[0.22em] text-[var(--accent-text)] uppercase sm:mb-3">
-              CLIENT FEEDBACK (DEMONSTRATION PLACEHOLDER)
+              CLIENT FEEDBACK
             </p>
             <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-5xl">
               WORDS FROM COLLABORATORS.
@@ -18,7 +19,7 @@ export default function Testimonials() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {demoTestimonials.map((item) => (
+          {data.testimonials.map((item) => (
             <blockquote
               key={item.id}
               className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8"

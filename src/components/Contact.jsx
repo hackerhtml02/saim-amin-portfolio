@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { MessageCircle, ArrowUpRight, CheckCircle2, AlertCircle, Send } from 'lucide-react'
-import { SITE_CONFIG } from '../data/services'
+import { useSiteData } from '../context/SiteDataContext'
 import { buildWhatsAppUrl, formatContactToWhatsApp } from '../utils/whatsapp'
 
 const PROJECT_TYPES = [
@@ -14,6 +14,10 @@ const PROJECT_TYPES = [
 ]
 
 export default function Contact() {
+  const { data } = useSiteData()
+  const { contact } = data
+  const visibleSocials = contact.socials.filter((s) => s.enabled !== false)
+
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -47,10 +51,12 @@ export default function Contact() {
       return
     }
 
-    const url = formatContactToWhatsApp(form)
+    const url = formatContactToWhatsApp(form, contact.whatsappUrl)
     setSubmitted(true)
     window.open(url, '_blank', 'noopener,noreferrer')
   }
+
+  const directWhatsapp = buildWhatsAppUrl(contact.defaultWhatsappMessage, contact.whatsappUrl)
 
   return (
     <section
@@ -79,7 +85,7 @@ export default function Contact() {
 
               <div className="mt-7 sm:mt-9">
                 <a
-                  href={buildWhatsAppUrl()}
+                  href={directWhatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group inline-flex min-h-[48px] w-full items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-7 py-3.5 text-xs font-bold tracking-[0.16em] text-[var(--accent-ink)] uppercase transition-transform hover:scale-[1.02] active:scale-[0.99] sm:w-auto sm:py-4"
@@ -89,51 +95,60 @@ export default function Contact() {
                   <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </a>
                 <p className="mt-3 text-xs tracking-[0.14em] text-[var(--muted)]">
-                  WHATSAPP DIRECT: {SITE_CONFIG.whatsappNumber}
+                  WHATSAPP DIRECT: {contact.whatsappNumber}
                 </p>
               </div>
             </div>
 
             <div className="mt-10 space-y-5 border-t border-[var(--border)] pt-7 sm:mt-12 sm:pt-8">
-              <div>
-                <span className="block text-[11px] tracking-[0.18em] text-[var(--muted)] uppercase">
-                  EMAIL {SITE_CONFIG.contact.isEmailPlaceholder ? '(PLACEHOLDER)' : ''}
-                </span>
-                <span className="mt-1 block text-sm font-medium text-[var(--ink-secondary)]">
-                  {SITE_CONFIG.contact.email}
-                </span>
-              </div>
-
-              <div>
-                <span className="block text-[11px] tracking-[0.18em] text-[var(--muted)] uppercase">
-                  SOCIAL CHANNELS
-                </span>
-                <div className="mt-2 flex flex-wrap gap-2.5 sm:gap-3">
-                  {SITE_CONFIG.contact.socials.map((social) =>
-                    social.url ? (
-                      <a
-                        key={social.label}
-                        href={social.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] px-3.5 py-1.5 text-xs text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
-                      >
-                        <span>{social.label}</span>
-                        <ArrowUpRight className="h-3 w-3" />
-                      </a>
-                    ) : (
-                      <span
-                        key={social.label}
-                        title="Placeholder — add real URL in src/data/services.js"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--pill-bg)] px-3 py-1.5 text-xs text-[var(--muted)]"
-                      >
-                        <span>{social.label}:</span>
-                        <span className="text-[var(--muted-strong)]">{social.placeholder}</span>
-                      </span>
-                    )
-                  )}
+              {contact.showEmail && contact.email && (
+                <div>
+                  <span className="block text-[11px] tracking-[0.18em] text-[var(--muted)] uppercase">
+                    EMAIL
+                  </span>
+                  <a
+                    href={`mailto:${contact.email}`}
+                    className="mt-1 block text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-text)]"
+                  >
+                    {contact.email}
+                  </a>
                 </div>
-              </div>
+              )}
+
+              {visibleSocials.length > 0 && (
+                <div>
+                  <span className="block text-[11px] tracking-[0.18em] text-[var(--muted)] uppercase">
+                    SOCIAL CHANNELS
+                  </span>
+                  <div className="mt-2 flex flex-wrap gap-2.5 sm:gap-3">
+                    {visibleSocials.map((social) =>
+                      social.url ? (
+                        <a
+                          key={social.id}
+                          href={social.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] px-3.5 py-1.5 text-xs text-[var(--ink)] transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
+                        >
+                          <span>{social.platform}</span>
+                          {social.username && (
+                            <span className="text-[var(--muted)]">({social.username})</span>
+                          )}
+                          <ArrowUpRight className="h-3 w-3" />
+                        </a>
+                      ) : (
+                        <span
+                          key={social.id}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--pill-bg)] px-3 py-1.5 text-xs text-[var(--muted)]"
+                        >
+                          <span>{social.platform}:</span>
+                          <span className="text-[var(--muted-strong)]">{social.username}</span>
+                        </span>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </motion.div>
 
@@ -293,7 +308,7 @@ export default function Contact() {
                   <span>SEND VIA WHATSAPP</span>
                 </button>
                 <span className="text-[11px] text-[var(--muted)]">
-                  Direct response via {SITE_CONFIG.whatsappNumber}
+                  Direct response via {contact.whatsappNumber}
                 </span>
               </div>
             </form>

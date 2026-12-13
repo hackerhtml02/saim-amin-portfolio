@@ -1,12 +1,15 @@
 import { useState, useMemo, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Play, ArrowUpRight } from 'lucide-react'
-import { portfolioItems, PORTFOLIO_CATEGORIES } from '../data/portfolio'
+import { useSiteData } from '../context/SiteDataContext'
+import { useResolvedMedia } from '../hooks/useResolvedMedia'
 import VideoModal from './VideoModal'
 
 function PortfolioCard({ item, onSelect, spanClass }) {
   const previewRef = useRef(null)
   const [hovering, setHovering] = useState(false)
+  const videoSrc = useResolvedMedia(item.video)
+  const posterSrc = useResolvedMedia(item.poster)
 
   const handleMouseEnter = () => {
     setHovering(true)
@@ -46,19 +49,25 @@ function PortfolioCard({ item, onSelect, spanClass }) {
         }`}
         aria-label={`Watch ${item.title}`}
       >
-        <img
-          src={item.poster}
-          alt={item.title}
-          loading="lazy"
-          className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] ${
-            hovering ? 'opacity-0' : 'opacity-100'
-          }`}
-        />
+        {posterSrc ? (
+          <img
+            src={posterSrc}
+            alt={item.title}
+            loading="lazy"
+            className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] ${
+              hovering ? 'opacity-0' : 'opacity-100'
+            }`}
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-[#141414] text-xs tracking-[0.18em] text-[#8E8E93] uppercase">
+            VIDEO PREVIEW
+          </div>
+        )}
 
         <video
           ref={previewRef}
-          src={item.video}
-          poster={item.poster}
+          src={videoSrc}
+          poster={posterSrc || undefined}
           muted
           loop
           playsInline
@@ -108,18 +117,21 @@ function PortfolioCard({ item, onSelect, spanClass }) {
 }
 
 export default function PortfolioGrid() {
+  const { data } = useSiteData()
+  const { portfolio, categories } = data
   const [activeCategory, setActiveCategory] = useState('ALL')
   const [selectedItem, setSelectedItem] = useState(null)
 
   const availableCategories = useMemo(() => {
-    const present = new Set(portfolioItems.map((i) => i.category))
-    return PORTFOLIO_CATEGORIES.filter((cat) => cat === 'ALL' || present.has(cat))
-  }, [])
+    const present = new Set(portfolio.map((i) => i.category))
+    const allCats = ['ALL', ...categories]
+    return allCats.filter((cat) => cat === 'ALL' || present.has(cat))
+  }, [portfolio, categories])
 
   const filteredItems = useMemo(() => {
-    if (activeCategory === 'ALL') return portfolioItems
-    return portfolioItems.filter((item) => item.category === activeCategory)
-  }, [activeCategory])
+    if (activeCategory === 'ALL') return portfolio
+    return portfolio.filter((item) => item.category === activeCategory)
+  }, [activeCategory, portfolio])
 
   const getSpanClass = (index, total) => {
     if (activeCategory !== 'ALL' || total <= 2) {
@@ -204,7 +216,7 @@ export default function PortfolioGrid() {
               onClick={() => setActiveCategory('ALL')}
               className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] px-6 py-3 text-xs font-semibold tracking-[0.16em] text-[var(--ink)] uppercase transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)] sm:px-7 sm:py-3.5"
             >
-              VIEW ALL PROJECTS ({portfolioItems.length})
+              VIEW ALL PROJECTS ({portfolio.length})
             </button>
           ) : (
             <a

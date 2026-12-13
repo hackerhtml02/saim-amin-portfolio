@@ -1,6 +1,8 @@
 import { useRef, useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Play, Pause, Volume2, VolumeX, Maximize } from 'lucide-react'
+import { useSiteData } from '../context/SiteDataContext'
+import { useResolvedMedia } from '../hooks/useResolvedMedia'
 
 function formatTime(seconds) {
   if (!seconds || Number.isNaN(seconds)) return '0:00'
@@ -10,6 +12,11 @@ function formatTime(seconds) {
 }
 
 export default function VideoShowreel() {
+  const { data } = useSiteData()
+  const { general } = data
+  const videoSrc = useResolvedMedia(general.showreelVideo)
+  const posterSrc = useResolvedMedia(general.showreelPoster)
+
   const containerRef = useRef(null)
   const videoRef = useRef(null)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -105,11 +112,11 @@ export default function VideoShowreel() {
               FEATURED SHOWREEL
             </p>
             <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl">
-              MY WORLD OF VISUALS.
+              {general.showreelTitle}
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[var(--muted-strong)] sm:text-base">
-            A collection of creative visuals, edits, advertisements, and cinematic stories.
+            {general.showreelDescription}
           </p>
         </motion.div>
 
@@ -125,8 +132,8 @@ export default function VideoShowreel() {
         >
           <video
             ref={videoRef}
-            src="/videos/video-04.mp4"
-            poster="/thumbnails/video-04.jpg"
+            src={videoSrc}
+            poster={posterSrc}
             muted={isMuted}
             playsInline
             preload="metadata"

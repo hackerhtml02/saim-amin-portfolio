@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Film, Megaphone, Smartphone, Sparkles, Layers, Palette, Plus, Minus } from 'lucide-react'
-import { servicesList } from '../data/services'
+import { useSiteData } from '../context/SiteDataContext'
 
 const ICON_MAP = {
   Film,
@@ -13,7 +13,9 @@ const ICON_MAP = {
 }
 
 export default function Services() {
-  const [expandedId, setExpandedId] = useState('01')
+  const { data } = useSiteData()
+  const servicesList = data.services
+  const [expandedId, setExpandedId] = useState(servicesList[0]?.id || '01')
 
   const toggleService = (id) => {
     setExpandedId((prev) => (prev === id ? null : id))

@@ -1,10 +1,12 @@
 import { motion } from 'framer-motion'
 import { ArrowDown, ArrowUpRight, Play } from 'lucide-react'
-import { SITE_CONFIG } from '../data/services'
-
-const HEADLINE_LINES = ['TURNING IDEAS INTO', 'VISUAL EXPERIENCES.']
+import { useSiteData } from '../context/SiteDataContext'
 
 export default function Hero() {
+  const { data } = useSiteData()
+  const { general } = data
+  const HEADLINE_LINES = [general.heroLine1, general.heroLine2]
+
   const scrollToSection = (id) => {
     const el = document.getElementById(id)
     if (el) el.scrollIntoView({ behavior: 'smooth' })
@@ -46,17 +48,17 @@ export default function Hero() {
           className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4 sm:mb-8 sm:gap-4 sm:pb-5"
         >
           <p className="text-[11px] font-medium tracking-[0.18em] text-[var(--muted-strong)] uppercase sm:text-[13px] sm:tracking-[0.22em]">
-            {SITE_CONFIG.name} — {SITE_CONFIG.role}
+            {general.name} — {general.role}
           </p>
 
-          {SITE_CONFIG.availability.active && (
+          {general.availabilityActive && (
             <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--pill-bg)] px-3 py-1.5 sm:gap-2.5 sm:px-3.5">
               <span className="relative flex h-2 w-2 shrink-0">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
               </span>
               <span className="text-[10px] font-medium tracking-[0.14em] text-[var(--ink)] uppercase sm:text-[11px] sm:tracking-[0.16em]">
-                {SITE_CONFIG.availability.label}
+                {general.availabilityLabel}
               </span>
             </div>
           )}
@@ -96,8 +98,7 @@ export default function Hero() {
             transition={{ duration: 0.7, delay: 0.5 }}
             className="max-w-xl text-sm leading-relaxed text-[var(--muted-strong)] sm:text-base md:text-lg lg:col-span-6"
           >
-            I create powerful visual stories, engaging advertisements, and cinematic content that
-            helps brands capture attention and connect with their audience.
+            {general.heroDescription}
           </motion.p>
 
           <motion.div
@@ -112,7 +113,7 @@ export default function Hero() {
               className="group inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-6 py-3.5 text-xs font-bold tracking-[0.16em] text-[var(--accent-ink)] uppercase transition-transform hover:scale-[1.02] active:scale-[0.99] sm:w-auto sm:px-7 sm:py-4"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
-              <span>EXPLORE MY WORK</span>
+              <span>{general.primaryCta}</span>
             </button>
 
             <button
@@ -120,7 +121,7 @@ export default function Hero() {
               onClick={() => scrollToSection('contact')}
               className="group inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--pill-bg)] px-6 py-3.5 text-xs font-semibold tracking-[0.16em] text-[var(--ink)] uppercase transition-colors hover:border-[var(--ink)] sm:w-auto sm:px-7 sm:py-4"
             >
-              <span>LET&apos;S WORK TOGETHER</span>
+              <span>{general.secondaryCta}</span>
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </button>
           </motion.div>

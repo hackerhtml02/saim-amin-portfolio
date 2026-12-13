@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { MotionConfig } from 'framer-motion'
+import { SiteDataProvider } from './context/SiteDataContext'
 import { useActiveSection } from './hooks/useActiveSection'
 import { useTheme } from './hooks/useTheme'
 import Preloader from './components/Preloader'
@@ -15,17 +16,41 @@ import Testimonials from './components/Testimonials'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import NotFound from './components/NotFound'
+import AdminPanel from './components/AdminPanel'
 
 const SECTION_IDS = ['home', 'showreel', 'work', 'services', 'about', 'process', 'contact']
 
-export default function App() {
+function AppContent() {
   const [preloaderDone, setPreloaderDone] = useState(false)
+  const [pathname, setPathname] = useState(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  )
   const activeSection = useActiveSection(SECTION_IDS)
   const { theme, toggleTheme } = useTheme()
 
-  const pathname = typeof window !== 'undefined' ? window.location.pathname : '/'
-  const isKnownRoute = pathname === '/' || pathname === '/index.html'
+  useEffect(() => {
+    const onPopState = () => setPathname(window.location.pathname)
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
 
+  const navigate = (path) => {
+    window.history.pushState({}, '', path)
+    setPathname(path)
+    window.scrollTo({ top: 0 })
+  }
+
+  if (pathname === '/admin') {
+    return (
+      <AdminPanel
+        onClose={() => navigate('/')}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+    )
+  }
+
+  const isKnownRoute = pathname === '/' || pathname === '/index.html'
   if (!isKnownRoute) {
     return <NotFound />
   }
@@ -49,8 +74,16 @@ export default function App() {
           <Contact />
         </main>
 
-        <Footer />
+        <Footer onOpenAdmin={() => navigate('/admin')} />
       </div>
     </MotionConfig>
+  )
+}
+
+export default function App() {
+  return (
+    <SiteDataProvider>
+      <AppContent />
+    </SiteDataProvider>
   )
 }

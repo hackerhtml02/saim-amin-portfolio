@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ChevronLeft, ChevronRight, Volume2, VolumeX, Maximize } from 'lucide-react'
+import { useResolvedMedia } from '../hooks/useResolvedMedia'
 
 export default function VideoModal({ item, items, onClose, onNavigate }) {
   const videoRef = useRef(null)
   const [isMuted, setIsMuted] = useState(false)
+  const videoSrc = useResolvedMedia(item?.video)
+  const posterSrc = useResolvedMedia(item?.poster)
 
   useEffect(() => {
     if (!item) return
@@ -130,8 +133,8 @@ export default function VideoModal({ item, items, onClose, onNavigate }) {
               <video
                 key={item.id}
                 ref={videoRef}
-                src={item.video}
-                poster={item.poster}
+                src={videoSrc}
+                poster={posterSrc || undefined}
                 controls
                 autoPlay
                 muted={isMuted}

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowUpRight, Menu, X, Sun, Moon } from 'lucide-react'
 import { buildWhatsAppUrl } from '../utils/whatsapp'
+import { useSiteData } from '../context/SiteDataContext'
 
 const NAV_LINKS = [
   { id: 'home', label: 'Home' },
@@ -14,6 +15,11 @@ const NAV_LINKS = [
 export default function Navbar({ activeSection, theme, onToggleTheme }) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { data } = useSiteData()
+  const whatsappHref = buildWhatsAppUrl(
+    data.contact.defaultWhatsappMessage,
+    data.contact.whatsappUrl
+  )
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36)
@@ -57,7 +63,7 @@ export default function Navbar({ activeSection, theme, onToggleTheme }) {
             }}
             className="shrink-0 font-display text-base font-bold tracking-tight text-[var(--ink)] sm:text-xl"
           >
-            SAIM AMIN<span className="text-[var(--accent-text)]">.</span>
+            {data.general.name}<span className="text-[var(--accent-text)]">.</span>
           </a>
 
           <nav className="hidden items-center gap-6 lg:gap-8 md:flex" aria-label="Primary Navigation">
@@ -109,7 +115,7 @@ export default function Navbar({ activeSection, theme, onToggleTheme }) {
             </button>
 
             <a
-              href={buildWhatsAppUrl()}
+              href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
               className="group hidden items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--pill-bg)] px-4 py-2.5 text-xs font-semibold tracking-[0.14em] text-[var(--ink)] uppercase transition-all hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] md:inline-flex"
@@ -169,7 +175,7 @@ export default function Navbar({ activeSection, theme, onToggleTheme }) {
 
             <div className="mt-8 space-y-4">
               <a
-                href={buildWhatsAppUrl()}
+                href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMobileOpen(false)}
