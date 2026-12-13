@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <title>Saim Amin | Professional Video Editor &amp; Creative Advertisement Creator</title>
+    <meta
+      name="description"
+      content="Explore the creative portfolio of Saim Amin, a video editor and advertisement creator specializing in cinematic video editing, promotional content, social media videos, and creative advertisements."
+    />
+    <meta name="author" content="Saim Amin" />
+    <meta name="theme-color" content="#080808" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Saim Amin | Professional Video Editor &amp; Creative Advertisement Creator" />
+    <meta
+      property="og:description"
+      content="Turning ideas into visual experiences. Cinematic video editing, commercial advertisements, motion graphics, and brand promotional content by Saim Amin."
+    />
+    <meta property="og:image" content="/thumbnails/video-04.jpg" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Saim Amin | Video Editor &amp; Creative Ad Specialist" />
+    <meta
+      name="twitter:description"
+      content="Cinematic video editing, promotional content, social media videos, and creative advertisements."
+    />
+    <meta name="twitter:image" content="/thumbnails/video-04.jpg" />
+
+    <!-- Fonts: Space Grotesk + Manrope -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="antialiased selection:bg-[#C8FF00] selection:text-[#080808]">
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('saim-amin-theme');
+          if (t === 'light' || t === 'dark') {
+            document.documentElement.classList.remove('light', 'dark');
+            document.documentElement.classList.add(t);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
